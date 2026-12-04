@@ -1,52 +1,47 @@
 ﻿using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
-using SPTarkov.Server.Core.Helpers;
+using SPTarkov.Server.Core.Helpers.Server;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Models.Spt.Mod;
 using SPTarkov.Server.Core.Routers;
-using SPTarkov.Server.Core.Servers;
 using SPTarkov.Server.Core.Utils;
 using System.Reflection;
-using Microsoft.Extensions.Logging;
 using SPTarkov.Server.Core.Models.Common;
-using SPTarkov.Server.Core.Services;
 using WTTServerCommonLib.Models;
 using Path = System.IO.Path;
 
 namespace DragonDen_Euphoria;
-public record ModMetadata : AbstractModMetadata
+public record ModMetadata : IModMetadata
 {
-    public override string ModGuid { get; init; } = "net.drexira.euphoria";
-    public override string Name { get; init; } = "DragonDen-Euphoria";
-    public override string Author { get; init; } = "Drexira";
-    public override List<string>? Contributors { get; init; } = [];
-    public override SemanticVersioning.Version Version { get; init; } = new("2.0.1");
-    public override SemanticVersioning.Range SptVersion { get; init; } = new("~4.0");
+    public string ModGuid { get; init; } = "net.drexira.euphoria";
+    public string Name { get; init; } = "DragonDen-Euphoria";
+    public string Author { get; init; } = "Drexira";
+    public List<string>? Contributors { get; init; } = [];
+    public SemanticVersioning.Version Version { get; init; } = new("2.1.0");
+    public SemanticVersioning.Range SptVersion { get; init; } = new("~4.1");
     
-    public override List<string>? Incompatibilities { get; init; } = [];
-    public override Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; } = new()
+    public List<string>? Incompatibilities { get; init; } = [];
+    public Dictionary<string, SemanticVersioning.Range>? ModDependencies { get; init; } = new()
     {
-        { "com.wtt.commonlib", new SemanticVersioning.Range("~2.0") }
+        { "com.wtt.commonlib", new SemanticVersioning.Range("^3.0.8") }
     };
-    public override string? Url { get; init; } = "https://forge.sp-tarkov.com/mod/2330/dragon-den-euphoria";
-    public override bool? IsBundleMod { get; init; } = true;
-    public override string? License { get; init; } = "MIT";
+    public string? Url { get; init; } = "https://forge.sp-tarkov.com/mod/2330/dragon-den-euphoria";
+    public string License { get; init; } = "MIT";
+    public bool HasPrepatcher { get; init; } = false;
 }
 
-[Injectable(TypePriority = OnLoadOrder.PostDBModLoader + 2)]
-public class Euphoria(WTTServerCommonLib.WTTServerCommonLib wtt, DatabaseService db, ConfigServer config, 
+[Injectable(TypePriority = OnLoadOrder.Preload + 2)]
+public class Euphoria(WTTServerCommonLib.WTTServerCommonLib wtt, TraderConfig traderConfig, RagfairConfig ragfairConfig,
     ModHelper helper, AddCustomTraderHelper addCustomTraderHelper, ImageRouter imageRouter, TimeUtil timeUtil) : IOnLoad
 {
-    private readonly TraderConfig _traderConfig = config.GetConfig<TraderConfig>();
-    private readonly RagfairConfig _ragfairConfig = config.GetConfig<RagfairConfig>();
-    
-    public async Task OnLoad()
+    public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
         var assembly = Assembly.GetExecutingAssembly();
         var pathToMod = helper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
         var traderImagePath = Path.Combine(pathToMod, "db/res/Euphoria.png");
-        var traderBase = helper.GetJsonDataFromFile<TraderBase>(pathToMod, "db/base.json");
+        var traderBase = helper.GetJsonDataFromFile<TraderBase>(pathToMod, "db/base.json")
+            ?? throw new InvalidOperationException("DragonDen-Euphoria: could not load db/base.json");
         
         string itemConfigsDirectory = Path.Combine("db", "Items");
         string hideoutRecipesDirectory = Path.Combine("db", "HideoutRecipes");
@@ -55,9 +50,9 @@ public class Euphoria(WTTServerCommonLib.WTTServerCommonLib wtt, DatabaseService
         //string lootSpawnDirectory = Path.Combine("db", "LootSpawns");
         string lootSpawnQuestsDirectory = Path.Combine("db", "LootSpawnsQuests");
         
-        imageRouter.AddRoute(traderBase?.Avatar.Replace(".png", ""), traderImagePath);
-        addCustomTraderHelper.SetTraderUpdateTime(_traderConfig, traderBase, timeUtil.GetHoursAsSeconds(1), timeUtil.GetHoursAsSeconds(2));
-        _ragfairConfig.Traders.TryAdd(traderBase.Id, true);
+        imageRouter.AddRoute(traderBase.Avatar!.Replace(".png", ""), traderImagePath);
+        addCustomTraderHelper.SetTraderUpdateTime(traderConfig, traderBase, timeUtil.GetHoursAsSeconds(1), timeUtil.GetHoursAsSeconds(2));
+        ragfairConfig.Traders.TryAdd(traderBase.Id, true);
         addCustomTraderHelper.AddTraderWithEmptyAssortToDb(traderBase);
         addCustomTraderHelper.AddTraderToLocales(traderBase, "Euphoria", "Has a tidy shack called the Dragon Den. Reliable equipment, fair barters, and a little cute on the side.");
         var assort = helper.GetJsonDataFromFile<TraderAssort>(pathToMod, "db/assort.json");
