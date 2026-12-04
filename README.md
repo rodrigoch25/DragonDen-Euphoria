@@ -6,7 +6,8 @@ Euphoria opens the Dragon Den with 120+ items and a 52 quest run. Jobs range fro
 ---
 
 ## Requirements
-- WTT-CommonLib: [WTT-CommonLib](https://forge.sp-tarkov.com/mod/2310/wtt-commonlib)
+- SPT 4.1.x (built against 4.1.6)
+- WTT-CommonLib 3.0.8 or newer: [WTT-CommonLib](https://sp-mod.com/mod/2310/wtt-commonlib)
 
 ## What you get
 - Download on [SPT Forge](https://forge.sp-tarkov.com/mod/2330/dragon-den-euphoria)

@@ -1,4 +1,5 @@
-﻿using SPTarkov.Server.Core.Models.Utils;
+﻿using SPTarkov.Common.Models.Logging;
+using Spectre.Console;
 
 namespace DragonDen_Euphoria.Utils;
 
@@ -7,7 +8,7 @@ public static class Logging
     static string prefix = "[DragonDen-Euphoria] ";
     public static void Log(ISptLogger<Euphoria> log, string message)
     {
-        log.LogWithColor(prefix + message, SPTarkov.Server.Core.Models.Logging.LogTextColor.Magenta);
+        log.LogWithColor(prefix + message, Color.Magenta1);
     }
 
     public static void Warning(ISptLogger<Euphoria> log, string message)
