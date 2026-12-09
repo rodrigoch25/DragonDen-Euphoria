@@ -38,9 +38,9 @@ public class AddCustomTraderHelper(ISptLogger<AddCustomTraderHelper> logger, ICl
             Base = cloner.Clone(traderDetailsToAdd)!,
             QuestAssort = new()
             {
-                { "Started", new() },
-                { "Success", new() },
-                { "Fail", new() }
+                { "started", new() },
+                { "success", new() },
+                { "fail", new() }
             },
             Dialogue = []
         };
