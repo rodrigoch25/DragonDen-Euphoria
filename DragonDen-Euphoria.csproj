@@ -1,12 +1,12 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net9.0</TargetFramework>
+        <TargetFramework>net10.0</TargetFramework>
         <RootNamespace>DragonDen_Euphoria</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <OutputType>Library</OutputType>
-        <Version>2.0.1</Version>
+        <Version>2.1.0</Version>
         <OutputPath>bin\$(Configuration)\$(ProjectName)\$(AssemblyName)\</OutputPath>
         <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
         <Title>DragonDen-Euphoria</Title>
@@ -18,21 +18,20 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)'=='Release'">
-        <ModsBaseDir>D:\SP-AKI\Drexira\4.0\!Releases\DragonDen-Euphoria\SPT\user\mods</ModsBaseDir>
+        <ModsBaseDir>D:\SP-AKI\Drexira\4.1\!Releases\DragonDen-Euphoria\SPT\user\mods</ModsBaseDir>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)'!='Release'">
-        <ModsBaseDir>C:\SPT\SPT 4.0\SPT\user\mods</ModsBaseDir>
+        <ModsBaseDir>C:\SPT\SPT 4.1\SPT\user\mods</ModsBaseDir>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="SPTarkov.Common" Version="4.0.4" />
-        <PackageReference Include="SPTarkov.DI" Version="4.0.4" />
-        <PackageReference Include="SPTarkov.Server.Core" Version="4.0.4" />
-
-        <Reference Include="WTTServerCommonLib">
-            <HintPath>C:\SPT\SPT 4.0\SPT\user\mods\WTT-ServerCommonLib\WTT-ServerCommonLib.dll</HintPath>
-        </Reference>
+        <PackageReference Include="SPTushonka.Common" Version="4.1.6" />
+        <PackageReference Include="SPTushonka.DI" Version="4.1.6" />
+        <PackageReference Include="SPTushonka.Server.Core" Version="4.1.6" />
+        <PackageReference Include="WTT-ServerCommonLib" Version="3.0.8">
+            <ExcludeAssets>runtime</ExcludeAssets>
+        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
@@ -45,7 +44,7 @@
         </Content>
     </ItemGroup>
 
-    <Target Name="PostBuild" AfterTargets="PostBuildEvent">
+    <Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(OS)' == 'Windows_NT'">
         <Exec Command="set MODNAME=$(AssemblyName)&#x0A;set DLLPATH=$(TargetDir)$(AssemblyName).dll&#x0A;set OUTDIR=$(ModsBaseDir)\$(AssemblyName)&#x0A;if not exist &quot;%OUTDIR%&quot; mkdir &quot;%OUTDIR%&quot;&#x0A;copy /Y &quot;%DLLPATH%&quot; &quot;%OUTDIR%\&quot;&#x0A;if exist &quot;$(TargetDir)bundles.json&quot; copy /Y &quot;$(TargetDir)bundles.json&quot; &quot;%OUTDIR%\&quot;&#x0A;if not exist &quot;%OUTDIR%\db&quot; mkdir &quot;%OUTDIR%\db&quot;&#x0A;if exist &quot;$(ProjectDir)db\*&quot; xcopy &quot;$(ProjectDir)db\*&quot; &quot;%OUTDIR%\db\&quot; /E /I /Y&#x0A;if not exist &quot;%OUTDIR%\bundles&quot; mkdir &quot;%OUTDIR%\bundles&quot;&#x0A;if exist &quot;$(ProjectDir)bundles\*&quot; xcopy &quot;$(ProjectDir)bundles\*&quot; &quot;%OUTDIR%\bundles\&quot; /E /I /Y" />
     </Target>
 
